@@ -40,6 +40,8 @@ export type VueltaPlacaProps = {
   shiftY?: number;
   /** Dónde va el bloque de texto: abajo (por defecto) o arriba, para fotos con el producto abajo. */
   anchor?: "top" | "bottom";
+  /** Foto fija, sin el zoom lento de entrada. */
+  still?: boolean;
   /** Fuerza mostrar/ocultar la leyenda legal (por defecto: la placa decide; pintas = sí). */
   legal?: boolean;
   /** Etiqueta destacada en ámbar debajo del título (p. ej. una promo). */
@@ -78,7 +80,7 @@ const PlaceholderBg: React.FC = () => (
 
 const resolvePhoto = (p: string) => (/^https?:\/\//.test(p) ? p : staticFile(p));
 
-export const VueltaPlaca: React.FC<VueltaPlacaProps> = ({ plate, format, photo, kicker, titulo, subtitulo, focus, zoom = 1, legal, shiftY = 0, anchor = "bottom", badge }) => {
+export const VueltaPlaca: React.FC<VueltaPlacaProps> = ({ plate, format, photo, kicker, titulo, subtitulo, focus, zoom = 1, legal, shiftY = 0, anchor = "bottom", badge, still = false }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const f = spec.formats[format];
@@ -95,7 +97,7 @@ export const VueltaPlaca: React.FC<VueltaPlacaProps> = ({ plate, format, photo, 
     opacity: rise(delay),
     transform: `translateY(${interpolate(rise(delay), [0, 1], [28, 0])}px)`,
   });
-  const photoScale = interpolate(frame, [0, 150], [1.06, 1.0], { extrapolateRight: "clamp" });
+  const photoScale = still ? 1 : interpolate(frame, [0, 150], [1.06, 1.0], { extrapolateRight: "clamp" });
 
   const grade = layer("grade_ambar");
   const grain = layer("grano");

@@ -51,6 +51,8 @@ export type VueltaReelProps = {
   endLegal?: boolean;
   /** Sube la foto de la placa de cierre (ver VueltaPlaca.shiftY). */
   endShiftY?: number;
+  /** Foto de cierre fija (sin zoom). */
+  endStill?: boolean;
   /** Textos propios para la placa de cierre. */
   endTitulo?: string;
   endSubtitulo?: string;
@@ -190,7 +192,7 @@ const Caption: React.FC<{ kicker?: string; titulo: string; frames: number }> = (
   );
 };
 
-export const VueltaReel: React.FC<VueltaReelProps> = ({ clips, hook, endPlate, endPhoto, endFocus, endFrames, endLegal, endShiftY, endTitulo, endSubtitulo, endKicker, volume = 0.5, music, musicVolume = 1, hookFrames = 84 }) => {
+export const VueltaReel: React.FC<VueltaReelProps> = ({ clips, hook, endPlate, endPhoto, endFocus, endFrames, endLegal, endShiftY, endTitulo, endSubtitulo, endKicker, endStill, volume = 0.5, music, musicVolume = 1, hookFrames = 84 }) => {
   let from = 0;
   const seqs = clips.map((c, i) => {
     const s = (
@@ -255,7 +257,7 @@ export const VueltaReel: React.FC<VueltaReelProps> = ({ clips, hook, endPlate, e
       />
       {endFrames > 0 ? (
       <Sequence from={total} durationInFrames={endFrames}>
-        <VueltaPlaca plate={endPlate} format="story" photo={endPhoto ?? null} focus={endFocus} legal={endLegal} shiftY={endShiftY} titulo={endTitulo} subtitulo={endSubtitulo} kicker={endKicker} />
+        <VueltaPlaca plate={endPlate} format="story" photo={endPhoto ?? null} focus={endFocus} legal={endLegal} shiftY={endShiftY} still={endStill} titulo={endTitulo} subtitulo={endSubtitulo} kicker={endKicker} />
       </Sequence>
       ) : null}
     </AbsoluteFill>
