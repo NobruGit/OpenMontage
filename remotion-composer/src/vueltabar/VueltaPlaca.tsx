@@ -40,7 +40,7 @@ export type VueltaPlacaProps = {
   shiftY?: number;
   /** Dónde va el bloque de texto: abajo (por defecto) o arriba, para fotos con el producto abajo. */
   anchor?: "top" | "bottom";
-  /** Foto fija, sin el zoom lento de entrada. */
+  /** Foto fija y limpia: sin zoom de entrada, sin filtro, grade, viñeta ni grano. */
   still?: boolean;
   /** Fuerza mostrar/ocultar la leyenda legal (por defecto: la placa decide; pintas = sí). */
   legal?: boolean;
@@ -128,7 +128,7 @@ export const VueltaPlaca: React.FC<VueltaPlacaProps> = ({ plate, format, photo, 
         >
           <Img
             src={resolvePhoto(src)}
-            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objPos, filter: layer("foto").filtro as string }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objPos, filter: still ? "none" : (layer("foto").filtro as string) }}
           />
         </AbsoluteFill>
       ) : (
@@ -136,17 +136,17 @@ export const VueltaPlaca: React.FC<VueltaPlacaProps> = ({ plate, format, photo, 
       )}
 
       {/* z2 grade ámbar */}
-      <AbsoluteFill style={{ backgroundColor: C.ambar, opacity: grade.opacidad as number, mixBlendMode: "soft-light" }} />
+      {still ? null : <AbsoluteFill style={{ backgroundColor: C.ambar, opacity: grade.opacidad as number, mixBlendMode: "soft-light" }} />}
 
       {/* z3 viñeta */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)" }} />
+      {still ? null : <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)" }} />}
 
       {/* z4 degradado inferior (legibilidad) */}
       <AbsoluteFill style={{ background: anchor === "top" ? f.degradado.replace("to top", "to bottom") : f.degradado }} />
 
       {/* z5 grano */}
       <AbsoluteFill
-        style={{ backgroundImage: `url("${GRAIN_SVG}")`, backgroundSize: "300px 300px", opacity: grain.opacidad as number, mixBlendMode: "overlay" }}
+        style={{ backgroundImage: `url("${GRAIN_SVG}")`, backgroundSize: "300px 300px", opacity: still ? 0 : (grain.opacidad as number), mixBlendMode: "overlay" }}
       />
 
       {/* z6 handle */}
