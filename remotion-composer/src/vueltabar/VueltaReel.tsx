@@ -53,6 +53,12 @@ export type VueltaReelProps = {
   endShiftY?: number;
   /** Foto de cierre fija (sin zoom). */
   endStill?: boolean;
+  /** Cierre en video: el clip sigue corriendo, se oscurece de a poco y aparece el texto encima (en lugar de la placa con foto). */
+  endClip?: string;
+  /** Segundo del endClip desde donde arranca. */
+  endClipStart?: number;
+  /** Texto del cierre arriba (cuando el producto está abajo). */
+  endTextTop?: boolean;
   /** Textos propios para la placa de cierre. */
   endTitulo?: string;
   endSubtitulo?: string;
@@ -192,7 +198,31 @@ const Caption: React.FC<{ kicker?: string; titulo: string; frames: number }> = (
   );
 };
 
-export const VueltaReel: React.FC<VueltaReelProps> = ({ clips, hook, endPlate, endPhoto, endFocus, endFrames, endLegal, endShiftY, endTitulo, endSubtitulo, endKicker, endStill, volume = 0.5, music, musicVolume = 1, hookFrames = 84 }) => {
+
+const EndOverlay: React.FC<{ src: string; start: number; frames: number; kicker?: string; titulo?: string; subtitulo?: string; top?: boolean }> = ({ src, start, frames, kicker, titulo, subtitulo, top }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const r = (d: number) => spring({ frame: frame - d, fps, config: { damping: 200, stiffness: 90 } });
+  const dark = interpolate(frame, [0, 24], [0, 1], { extrapolateRight: "clamp" });
+  const zoom = interpolate(frame, [0, frames], [1.0, 1.08]);
+  const fadeIn = interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ backgroundColor: C.carbono }}>
+      <AbsoluteFill style={{ opacity: fadeIn, transform: `scale(${zoom})` }}>
+        <OffthreadVideo src={staticFile(src)} startFrom={Math.round(start * 30)} muted style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.92) contrast(1.08) saturate(1.05)" }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ opacity: dark, background: `linear-gradient(to ${top ? "bottom" : "top"}, rgba(10,10,11,0.95) 0%, rgba(10,10,11,0.8) 22%, rgba(10,10,11,0.3) 40%, rgba(10,10,11,0) 52%)` }} />
+      <div style={{ position: "absolute", left: story.safe.left, right: story.safe.right, ...(top ? { top: story.safe.top + 10 } : { bottom: story.safe.bottom - 60 }) }}>
+        <div style={{ width: story.led.width * r(10), height: story.led.height, marginBottom: story.led.marginBottom, backgroundColor: C.ambar, borderRadius: story.led.height, boxShadow: `0 0 18px ${C.ambarGlow}, 0 0 42px rgba(242,163,58,0.35)` }} />
+        {kicker ? <div style={{ fontFamily: oswald, fontWeight: 500, fontSize: story.kicker.size, letterSpacing: "0.28em", textTransform: "uppercase", color: C.ambar, marginBottom: story.kicker.marginBottom, opacity: r(14) }}>{kicker}</div> : null}
+        <div style={{ fontFamily: oswald, fontWeight: 700, fontSize: 132, lineHeight: 1.1, textTransform: "uppercase", color: C.blanco, whiteSpace: "pre-line", textShadow: "0 2px 24px rgba(0,0,0,0.5)", opacity: r(18), transform: `translateY(${interpolate(r(18), [0, 1], [40, 0])}px)` }}>{titulo}</div>
+        {subtitulo ? <div style={{ fontFamily: "Inter", fontWeight: 500, fontSize: 42, color: C.blanco, opacity: 0.92 * r(26), marginTop: 18, whiteSpace: "pre-line" }}>{subtitulo}</div> : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const VueltaReel: React.FC<VueltaReelProps> = ({ clips, hook, endPlate, endPhoto, endFocus, endFrames, endLegal, endShiftY, endTitulo, endSubtitulo, endKicker, endStill, endClip, endClipStart = 0, endTextTop, volume = 0.5, music, musicVolume = 1, hookFrames = 84 }) => {
   let from = 0;
   const seqs = clips.map((c, i) => {
     const s = (
@@ -257,7 +287,7 @@ export const VueltaReel: React.FC<VueltaReelProps> = ({ clips, hook, endPlate, e
       />
       {endFrames > 0 ? (
       <Sequence from={total} durationInFrames={endFrames}>
-        <VueltaPlaca plate={endPlate} format="story" photo={endPhoto ?? null} focus={endFocus} legal={endLegal} shiftY={endShiftY} still={endStill} titulo={endTitulo} subtitulo={endSubtitulo} kicker={endKicker} />
+        {endClip ? <EndOverlay src={endClip} start={endClipStart} frames={endFrames} kicker={endKicker} titulo={endTitulo} subtitulo={endSubtitulo} top={endTextTop} /> : <VueltaPlaca plate={endPlate} format="story" photo={endPhoto ?? null} focus={endFocus} legal={endLegal} shiftY={endShiftY} still={endStill} titulo={endTitulo} subtitulo={endSubtitulo} kicker={endKicker} />}
       </Sequence>
       ) : null}
     </AbsoluteFill>
