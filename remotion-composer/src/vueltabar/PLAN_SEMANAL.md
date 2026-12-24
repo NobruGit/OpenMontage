@@ -25,7 +25,32 @@ Cada semana se repite la misma estructura. Lo único que cambia son las fotos, l
 - **Por semana:** 2 reels (martes y viernes) y unas 12 historias.
 - **Posteos de feed** (carrusel o foto): solo para anuncios importantes, como horarios especiales, feriados o lanzamientos. Salen a las 10:00 o a las 12:30.
 - **Promos:** solo en días clave. El jueves es fijo para la hamburguesa. Las demás promos van en un día por semana como máximo, y en la franja de las 12:30 o las 17:30.
-- **Encuestas, preguntas y stickers de enlace:** la API no los puede agregar. Bruno los suma a mano desde la app en la historia del mediodía.
+- **Encuestas, preguntas y stickers de enlace:** la API no los puede agregar, y una historia ya publicada no se puede editar. Esas historias (miércoles y sábado a las 12:30, o cualquiera que lleve enlace) **no se publican automáticamente**: a esa hora se le manda a Bruno la placa en HD junto con un bloque listo para copiar y pegar, y él la sube desde la app.
+
+### Formato del mensaje para las historias con sticker
+
+Cada vez se manda la placa en HD y este bloque completo:
+
+```
+📲 HISTORIA PARA SUBIR VOS — <día> 12:30
+1. Guardá la imagen que te mandé.
+2. Instagram → + → Historia → elegí la imagen.
+3. Tocá el ícono de sticker (carita cuadrada) → ENCUESTA
+4. Pregunta (copiar y pegar):
+<pregunta>
+5. Opción 1: <opción 1>
+   Opción 2: <opción 2>
+6. Ubicá la encuesta en <zona libre de la placa: abajo al centro / sobre la foto>.
+7. (Si lleva link) Sticker → ENLACE → menu.restoga.com/lavueltabar → texto del botón: <texto>
+8. Tocá "Tu historia".
+```
+
+Ejemplos de encuestas que se pueden rotar:
+- "¿Qué pedís hoy?" → "🍕 Pizza" / "🍔 Burger"
+- "¿Birra o gin?" → "🍺 Birra" / "🍸 Gin"
+- "¿Con quién venís el finde?" → "👯 Amigos" / "❤️ Pareja"
+- "¿Qué promo querés la semana que viene?" → "🍕 2x1 pizza" / "🍸 2x1 gin"
+- "¿Pizza 4 quesos o Gorgonzola y Rústica Azul?" → "🧀 4 quesos" / "💙 Rústica Azul"
 
 ## 3. Reglas de contenido
 
